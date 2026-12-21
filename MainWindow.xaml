@@ -118,12 +118,6 @@
     </Window.Resources>
 
     <DockPanel>
-        <!-- Hidden tab switcher refs preserved for code-behind -->
-        <Grid Visibility="Collapsed">
-            <Button x:Name="RecordTabButton"/>
-            <Button x:Name="EditTabButton"/>
-        </Grid>
-
         <!-- ============ Bottom Status Bar (Export progress) ============ -->
         <Border x:Name="ExportPanel" DockPanel.Dock="Bottom" Background="#14161D" Padding="14,6"
                 BorderBrush="#262934" BorderThickness="0,1,0,0" Visibility="Collapsed">
@@ -363,7 +357,7 @@
                 <!-- Bottom Export Bar (matches RecStudio mockup) -->
                 <Border Grid.Row="4" Background="#14161D" BorderBrush="#262934" BorderThickness="0,1,0,0" Padding="16,10">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="Save Video" Click="OnSaveProject" Padding="18,8"/>
+                        <Button Content="Save Project" Click="OnSaveProject" Padding="18,8"/>
                         <Button Content="Export" Style="{StaticResource PrimaryButton}" Click="OnExport" Padding="24,8" Margin="8,2,0,2"/>
                     </StackPanel>
                 </Border>

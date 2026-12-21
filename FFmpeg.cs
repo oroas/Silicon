@@ -83,12 +83,13 @@ public static class FFmpeg
         try
         {
             var (code, _) = await RunAsync(new[] { "-version" });
-            return code == 0;
+            if (code != 0) return false;
+            var probe = await ProbeAsync("-version");
+            return !string.IsNullOrEmpty(probe);
         }
         catch { return false; }
     }
 
-    /// <summary>Runs ffmpeg to completion. stdout lines are forwarded to <paramref name="onStdout"/>.</summary>
     public static async Task<(int Code, string Log)> RunAsync(
         IEnumerable<string> args, Action<string>? onStdout = null, CancellationToken ct = default)
     {
@@ -102,7 +103,7 @@ public static class FFmpeg
             lock (log)
             {
                 log.AppendLine(e.Data);
-                if (log.Length > 8000) log.Remove(0, log.Length - 6000); // keep the tail only
+                if (log.Length > 8000) log.Remove(0, log.Length - 6000);
             }
         };
 
@@ -112,10 +113,11 @@ public static class FFmpeg
 
         using var reg = ct.Register(() =>
         {
-            try { if (!p.HasExited) p.Kill(true); } catch { /* already gone */ }
+            try { if (!p.HasExited) p.Kill(true); } catch { }
         });
 
         await p.WaitForExitAsync(CancellationToken.None);
+        p.WaitForExit(); // flush async stdout/stderr
         ct.ThrowIfCancellationRequested();
         return (p.ExitCode, log.ToString());
     }

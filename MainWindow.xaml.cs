@@ -18,6 +18,8 @@ public partial class MainWindow : Window
     readonly TimelineView _timeline;
     readonly PreviewPlayer _preview = new();
     readonly List<string> _undo = new();
+    readonly List<string> _redo = new();
+    bool _dirty;
 
     // ---- playback
     readonly DispatcherTimer _playTimer = new() { Interval = TimeSpan.FromMilliseconds(33) };
@@ -83,13 +85,15 @@ public partial class MainWindow : Window
 
         // hotkeys
         _hotkeys = new GlobalHotkeys(this);
-        _hotkeys.Register(1, Key.R, () => _ = ToggleRecordAsync());
-        _hotkeys.Register(2, Key.P, () => _ = TogglePauseAsync());
+        bool rOk = _hotkeys.Register(1, Key.R, () => _ = ToggleRecordAsync());
+        bool pOk = _hotkeys.Register(2, Key.P, () => _ = TogglePauseAsync());
+        if (!rOk || !pOk)
+            FfmpegWarning.Text = "Global hotkeys (Ctrl+Shift+R / P) could not be registered (another app may be using them).";
 
         // FFmpeg + encoder
         if (!await FFmpeg.IsAvailableAsync())
         {
-            FfmpegWarning.Text = "ffmpeg.exe / ffprobe.exe not found. Put them next to Silicon.exe or add them to PATH " +
+            FfmpegWarning.Text = "ffmpeg.exe or ffprobe.exe not found. Put them next to Silicon.exe or add them to PATH " +
                                  "(https://www.gyan.dev/ffmpeg/builds/).";
             EncoderText.Text = "Encoder: unavailable";
             return;
@@ -106,6 +110,13 @@ public partial class MainWindow : Window
             MessageBox.Show("Stop the recording before closing Silicon.", "Silicon");
             return;
         }
+        if (_dirty)
+        {
+            var res = MessageBox.Show("You have unsaved changes. Save project before closing?", "Silicon",
+                                      MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+            if (res == MessageBoxResult.Cancel) { e.Cancel = true; return; }
+            if (res == MessageBoxResult.Yes) OnSaveProject(this, new RoutedEventArgs());
+        }
         _hotkeys?.Dispose();
     }
 
@@ -117,24 +128,7 @@ public partial class MainWindow : Window
     {
         RecordView.Visibility = record ? Visibility.Visible : Visibility.Collapsed;
         EditView.Visibility = record ? Visibility.Collapsed : Visibility.Visible;
-        var accent = (System.Windows.Media.Brush)FindResource("Accent");
-        StyleTab(RecordTabButton, record, accent);
-        StyleTab(EditTabButton, !record, accent);
         if (record && _playing) StopPlay();
-    }
-
-    static void StyleTab(Button b, bool active, System.Windows.Media.Brush accent)
-    {
-        if (active)
-        {
-            b.Background = accent;
-            b.Foreground = System.Windows.Media.Brushes.Black;
-        }
-        else
-        {
-            b.ClearValue(Button.BackgroundProperty);   // back to the default style colors
-            b.ClearValue(Button.ForegroundProperty);
-        }
     }
 
     // =====================================================================================
@@ -232,12 +226,13 @@ public partial class MainWindow : Window
         PauseButton.IsEnabled = active && !_busy;
         PauseButton.Content = s?.State == RecordingState.Paused ? "▶  Resume" : "❚❚  Pause";
         RecTimer.Text = (s?.Elapsed ?? TimeSpan.Zero).ToString(@"hh\:mm\:ss");
+        string fpsText = FpsCombo.SelectedIndex == 1 ? "60fps" : "30fps";
         RecState.Text = s?.State switch
         {
             RecordingState.Recording => "●  Recording",
             RecordingState.Paused => "❚❚  Paused",
             RecordingState.Stopping => "Finalizing…",
-            _ => "Ready"
+            _ => $"Ready to Record  •  1080p {fpsText}"
         };
         MicCheck.IsEnabled = SysCheck.IsEnabled = FpsCombo.IsEnabled = MicCombo.IsEnabled = !active;
     }
@@ -281,15 +276,17 @@ public partial class MainWindow : Window
             _projectPath = dlg.FileName;
         }
         _project.Save(_projectPath);
+        _dirty = false;
         StatusText.Text = "Saved " + _projectPath;
     }
-
-    // ---- undo (whole-project JSON snapshots; projects are tiny)
 
     void PushUndo()
     {
         _undo.Add(_project.ToJson());
         if (_undo.Count > 60) _undo.RemoveAt(0);
+        _redo.Clear();
+        _lastPropUndoClip = Guid.Empty;
+        _dirty = true;
     }
 
     void OnUndo(object sender, RoutedEventArgs e) => Undo();
@@ -297,9 +294,23 @@ public partial class MainWindow : Window
     void Undo()
     {
         if (_undo.Count == 0) return;
+        _redo.Add(_project.ToJson());
         var json = _undo[^1];
         _undo.RemoveAt(_undo.Count - 1);
+        RestoreSnapshot(json);
+    }
 
+    void Redo()
+    {
+        if (_redo.Count == 0) return;
+        _undo.Add(_project.ToJson());
+        var json = _redo[^1];
+        _redo.RemoveAt(_redo.Count - 1);
+        RestoreSnapshot(json);
+    }
+
+    void RestoreSnapshot(string json)
+    {
         double t = _timeline.Playhead;
         StopPlayIfNeeded();
         _project = Project.FromJson(json);
@@ -309,6 +320,8 @@ public partial class MainWindow : Window
         _timeline.Rebuild();
         SetPlayhead(Math.Min(t, _project.Duration));
         _timeline.SetPlayhead(_timeline.Playhead);
+        _lastPropUndoClip = Guid.Empty;
+        _dirty = true;
     }
 
     void AfterEdit()
@@ -560,10 +573,13 @@ public partial class MainWindow : Window
         switch (e.Key)
         {
             case Key.Space: TogglePlay(); break;
+            case Key.S when ctrl: OnSaveProject(this, e); break;
             case Key.S when !ctrl: OnSplit(this, e); break;
             case Key.Delete when shift: OnRippleCut(this, e); break;
             case Key.Delete: OnDelete(this, e); break;
+            case Key.Z when ctrl && shift: Redo(); break;
             case Key.Z when ctrl: Undo(); break;
+            case Key.Y when ctrl: Redo(); break;
             case Key.Left: StepPlayhead(-1); break;
             case Key.Right: StepPlayhead(1); break;
             default: return;

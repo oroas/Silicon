@@ -135,7 +135,7 @@ public sealed class TimelineView : Canvas
         var kind = new TextBlock { Text = track.Kind == TrackKind.Video ? "visual" : "audio", FontSize = 10, Foreground = Hex("#8B95A7") };
 
         string label = track.Kind == TrackKind.Video ? (track.Muted ? "Show" : "Hide") : (track.Muted ? "Unmute" : "Mute");
-        var mute = new Button { Content = label, FontSize = 10, Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(0, 3, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
+        var mute = new Button { Content = label, FontSize = 10, Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(0, 2, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
         mute.Click += (_, _) =>
         {
             EditStarting?.Invoke();
@@ -144,7 +144,7 @@ public sealed class TimelineView : Canvas
             Edited?.Invoke();
         };
 
-        var panel = new StackPanel { Margin = new Thickness(10, 6, 6, 4) };
+        var panel = new StackPanel { Margin = new Thickness(8, 4, 6, 2) };
         panel.Children.Add(name);
         panel.Children.Add(kind);
         panel.Children.Add(mute);
