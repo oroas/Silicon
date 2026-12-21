@@ -135,7 +135,14 @@ public partial class MainWindow : Window
     //  Recording
     // =====================================================================================
 
-    async void OnRecordClick(object sender, RoutedEventArgs e) => await ToggleRecordAsync();
+    async void OnRecordClick(object sender, RoutedEventArgs e)
+    {
+        if (_session == null) await ToggleRecordAsync();
+    }
+    async void OnStopClick(object sender, RoutedEventArgs e)
+    {
+        if (_session != null) await ToggleRecordAsync();
+    }
     async void OnPauseClick(object sender, RoutedEventArgs e) => await TogglePauseAsync();
 
     async Task ToggleRecordAsync()
@@ -222,7 +229,8 @@ public partial class MainWindow : Window
         var s = _session;
         bool active = s != null;
 
-        RecordButton.Content = active ? "■  Stop" : "●  Record";
+        RecordButton.IsEnabled = !active && !_busy;
+        StopButton.IsEnabled = active && !_busy;
         PauseButton.IsEnabled = active && !_busy;
         PauseButton.Content = s?.State == RecordingState.Paused ? "▶  Resume" : "❚❚  Pause";
         RecTimer.Text = (s?.Elapsed ?? TimeSpan.Zero).ToString(@"hh\:mm\:ss");
@@ -612,10 +620,15 @@ public partial class MainWindow : Window
         StopPlayIfNeeded();
         _exportCts = new CancellationTokenSource();
         ExportBar.Value = 0;
+        ExportPercentText.Text = "0%";
         ExportPanel.Visibility = Visibility.Visible;
         StatusText.Text = "Exporting…";
 
-        var progress = new Progress<double>(p => ExportBar.Value = p * 100);
+        var progress = new Progress<double>(p =>
+        {
+            ExportBar.Value = p * 100;
+            ExportPercentText.Text = $"{p * 100:0}%";
+        });
         try
         {
             await Exporter.ExportAsync(_project, dlg.FileName, _encoder, progress, _exportCts.Token);

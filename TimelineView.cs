@@ -29,6 +29,7 @@ public sealed class TimelineView : Canvas
 
     readonly Canvas _headers;
     Rectangle? _playheadLine;
+    Polygon? _playheadCap;
 
     enum Mode { None, Playhead, Move, TrimLeft, TrimRight }
     Mode _mode;
@@ -56,6 +57,7 @@ public sealed class TimelineView : Canvas
     {
         Playhead = Math.Max(0, t);
         if (_playheadLine != null) SetLeft(_playheadLine, Playhead * Zoom - 1);
+        if (_playheadCap != null) SetLeft(_playheadCap, Playhead * Zoom - 6);
         if (notify) PlayheadMoved?.Invoke(Playhead);
     }
 
@@ -88,16 +90,16 @@ public sealed class TimelineView : Canvas
         _headers.Height = Height;
 
         // ruler
-        Place(new Rectangle { Width = Width, Height = RulerH, Fill = Hex("#141821"), IsHitTestVisible = false }, 0, 0);
+        Place(new Rectangle { Width = Width, Height = RulerH, Fill = Hex("#14161D"), IsHitTestVisible = false }, 0, 0);
         double step = Zoom >= 120 ? 1 : Zoom >= 60 ? 2 : Zoom >= 30 ? 5 : 10;
         for (double t = 0; t <= total; t += step)
         {
             double x = t * Zoom;
-            Place(new Rectangle { Width = 1, Height = 10, Fill = Hex("#5B6474"), IsHitTestVisible = false }, x, RulerH - 10);
+            Place(new Rectangle { Width = 1, Height = 10, Fill = Hex("#3A4050"), IsHitTestVisible = false }, x, RulerH - 10);
             Place(new TextBlock
             {
                 Text = TimeSpan.FromSeconds(t).ToString(@"m\:ss"),
-                Foreground = Hex("#8B95A7"), FontSize = 11, IsHitTestVisible = false
+                Foreground = Hex("#8E94A5"), FontSize = 11, IsHitTestVisible = false
             }, x + 3, 4);
         }
 
@@ -110,7 +112,7 @@ public sealed class TimelineView : Canvas
             Place(new Rectangle
             {
                 Width = Width, Height = TrackH, RadiusX = 6, RadiusY = 6, IsHitTestVisible = false,
-                Fill = Hex(track == SelectedTrack ? "#1D2330" : "#161A22")
+                Fill = Hex(track == SelectedTrack ? "#222633" : "#181B24")
             }, 0, y);
 
             var header = BuildHeader(track);
@@ -121,8 +123,15 @@ public sealed class TimelineView : Canvas
         }
 
         // playhead
-        _playheadLine = new Rectangle { Width = 2, Height = Height, Fill = Hex("#FF4D5E"), IsHitTestVisible = false };
+        _playheadLine = new Rectangle { Width = 2, Height = Height, Fill = Hex("#EF4444"), IsHitTestVisible = false };
         Place(_playheadLine, Playhead * Zoom - 1, 0);
+        _playheadCap = new Polygon
+        {
+            Points = new PointCollection { new(0, 0), new(12, 0), new(6, 9) },
+            Fill = Hex("#EF4444"),
+            IsHitTestVisible = false
+        };
+        Place(_playheadCap, Playhead * Zoom - 6, 0);
     }
 
     Border BuildHeader(Track track)
