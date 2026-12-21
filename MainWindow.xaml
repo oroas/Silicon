@@ -1,0 +1,373 @@
+<Window x:Class="Silicon.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Silicon - Simple Video Recorder" Width="1360" Height="860" MinWidth="1060" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        Background="#181A22" Foreground="#E8EAF0" FontFamily="Segoe UI" FontSize="13">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="Bg" Color="#181A22"/>
+        <SolidColorBrush x:Key="Surface" Color="#1E212B"/>
+        <SolidColorBrush x:Key="Bar" Color="#14161D"/>
+        <SolidColorBrush x:Key="BorderSubtle" Color="#2A2E3A"/>
+        <SolidColorBrush x:Key="Accent" Color="#565CE2"/>
+        <SolidColorBrush x:Key="AccentHover" Color="#686EF0"/>
+        <SolidColorBrush x:Key="RecordRed" Color="#D9383A"/>
+        <SolidColorBrush x:Key="TextMuted" Color="#8E94A5"/>
+
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="#E8EAF0"/>
+            <Setter Property="Background" Value="#252936"/>
+            <Setter Property="BorderBrush" Value="#323747"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="14,7"/>
+            <Setter Property="Margin" Value="3,2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#303546"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#565CE2"/>
+            <Setter Property="BorderBrush" Value="#686EF0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#686EF0"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="RecordActionButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#D9383A"/>
+            <Setter Property="BorderBrush" Value="#E54B4D"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#E5484A"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Foreground" Value="#111111"/>
+            <Setter Property="Padding" Value="6,4"/>
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="#111111"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#C8CDD9"/>
+            <Setter Property="Margin" Value="0,3"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#14161D"/>
+            <Setter Property="Foreground" Value="#E8EAF0"/>
+            <Setter Property="BorderBrush" Value="#2A2E3A"/>
+            <Setter Property="Padding" Value="8,5"/>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Hidden tab switcher refs preserved for code-behind -->
+        <Grid Visibility="Collapsed">
+            <Button x:Name="RecordTabButton"/>
+            <Button x:Name="EditTabButton"/>
+        </Grid>
+
+        <!-- ============ Bottom Status Bar (Export progress) ============ -->
+        <Border x:Name="ExportPanel" DockPanel.Dock="Bottom" Background="#14161D" Padding="14,6"
+                BorderBrush="#262934" BorderThickness="0,1,0,0" Visibility="Collapsed">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Cancel" Click="OnCancelExport" Padding="12,3"/>
+                <ProgressBar x:Name="ExportBar" Height="10" Maximum="100" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            </DockPanel>
+        </Border>
+
+        <Grid>
+            <!-- ================= RECORD VIEW ================= -->
+            <Grid x:Name="RecordView" Background="#181A22">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Center Monitor Preview Card -->
+                <Border Grid.Row="0" Margin="180,36,180,16" CornerRadius="10"
+                        BorderBrush="#2A2E3A" BorderThickness="1" ClipToBounds="True">
+                    <Border.Background>
+                        <RadialGradientBrush Center="0.5,0.45" RadiusX="0.65" RadiusY="0.65">
+                            <GradientStop Color="#1F222C" Offset="0"/>
+                            <GradientStop Color="#0D0F14" Offset="0.7"/>
+                            <GradientStop Color="#07080B" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Border.Background>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE714;" FontFamily="Segoe MDL2 Assets" FontSize="48"
+                                   Foreground="#6D7385" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                        <TextBlock x:Name="RecState" Text="Ready to Record  •  1080p 30fps"
+                                   HorizontalAlignment="Center" Foreground="#9EA4B4" FontSize="15"/>
+                        <TextBlock x:Name="EncoderText" Text="Detecting encoder…"
+                                   HorizontalAlignment="Center" Foreground="#606678" FontSize="12" Margin="0,8,0,0"/>
+                        <TextBlock x:Name="FfmpegWarning" Foreground="#FFB454" TextWrapping="Wrap"
+                                   TextAlignment="Center" MaxWidth="520" FontSize="12" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Timer + Level Bars -->
+                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,16">
+                    <TextBlock x:Name="RecTimer" Text="00:00:00" FontSize="30" FontWeight="Light"
+                               FontFamily="Consolas" Foreground="#D4D8E4" VerticalAlignment="Center"/>
+                    <Border Width="1" Height="28" Background="#323747" Margin="18,0"/>
+                    <StackPanel VerticalAlignment="Center" Width="120">
+                        <Border Height="6" CornerRadius="3" Background="#252936" Margin="0,0,0,6">
+                            <Border Width="0" HorizontalAlignment="Left" CornerRadius="3" Background="#34D399"/>
+                        </Border>
+                        <Border Height="6" CornerRadius="3" Background="#252936">
+                            <Border Width="0" HorizontalAlignment="Left" CornerRadius="3" Background="#565CE2"/>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Compact Recording Settings Row -->
+                <Border Grid.Row="2" Background="#1E212B" BorderBrush="#2A2E3A" BorderThickness="1"
+                        CornerRadius="8" Margin="180,0,180,18" Padding="18,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="1.2*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <CheckBox x:Name="MicCheck" Content="Microphone (own track)" IsChecked="True"/>
+                            <ComboBox x:Name="MicCombo" DisplayMemberPath="Name" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <CheckBox x:Name="SysCheck" Content="Screen audio (own track)" IsChecked="True"/>
+                            <CheckBox x:Name="MinimizeCheck" Content="Minimize while recording" IsChecked="True" Margin="0,6,0,0"/>
+                        </StackPanel>
+                        <Grid Grid.Column="4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="FPS" Foreground="#8E94A5" VerticalAlignment="Center" Margin="0,0,10,6"/>
+                            <ComboBox x:Name="FpsCombo" Grid.Row="0" Grid.Column="1" SelectedIndex="0" Margin="0,0,0,6">
+                                <ComboBoxItem Content="30 fps"/>
+                                <ComboBoxItem Content="60 fps"/>
+                            </ComboBox>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Save" Foreground="#8E94A5" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBox x:Name="OutputBox" Grid.Row="1" Grid.Column="1"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Bottom Transport Bar (matches RecStudio mockup) -->
+                <Border Grid.Row="3" Background="#14161D" BorderBrush="#262934" BorderThickness="0,1,0,0" Padding="24,14">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                            <Button x:Name="RecordButton" Content="●  RECORD" Style="{StaticResource RecordActionButton}"
+                                    Click="OnRecordClick" Padding="24,10" FontSize="13"/>
+                            <Button x:Name="PauseButton" Content="❚❚  PAUSE" Click="OnPauseClick"
+                                    Padding="20,10" FontSize="13" IsEnabled="False" Margin="8,2,0,2"/>
+                        </StackPanel>
+
+                        <Button Content="✂  EDIT EXISTING FOOTAGE" Style="{StaticResource PrimaryButton}"
+                                Click="OnShowEdit" Padding="26,10" FontSize="13" HorizontalAlignment="Center"/>
+
+                        <Button Content="✕  EXIT" Click="OnExitClick" Padding="22,10" FontSize="13"
+                                HorizontalAlignment="Right"/>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ================= EDIT VIEW ================= -->
+            <Grid x:Name="EditView" Visibility="Collapsed" Background="#181A22">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="280"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Top Bar -->
+                <Border Grid.Row="0" Background="#14161D" BorderBrush="#262934" BorderThickness="0,0,0,1" Padding="14,8">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Left" Content="&lt; Back to Recorder" Click="OnShowRecord" Padding="14,6"/>
+                        <TextBlock x:Name="StatusText" Text="Ready" Foreground="#8E94A5"
+                                   VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0"/>
+                    </DockPanel>
+                </Border>
+
+                <!-- Upper Split: Media Library + Video Preview -->
+                <Grid Grid.Row="1" Margin="12,12,12,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="320" MinWidth="240"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left Media Library Panel -->
+                    <Border Grid.Column="0" Background="#1E212B" BorderBrush="#2A2E3A" BorderThickness="1" CornerRadius="10" Padding="14">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Media Library" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                            <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                                <Button Content="+ Add Media" Style="{StaticResource PrimaryButton}" Click="OnImport" Padding="18,12"/>
+                                <Button Content="Open" Click="OnOpenProject" Padding="12,12"/>
+                            </WrapPanel>
+                            <Border Background="#14161D" BorderBrush="#262934" BorderThickness="1" CornerRadius="8" Padding="12">
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="Import images, GIFs, video," Foreground="#7B8296" FontSize="12" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="or audio directly onto the timeline." Foreground="#7B8296" FontSize="12" HorizontalAlignment="Center"/>
+                                    <Button Content="+ Overlay track" Click="OnAddOverlayTrack" Margin="0,12,0,0" Padding="14,6"/>
+                                </StackPanel>
+                            </Border>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Right Preview Player + Transport -->
+                    <Border Grid.Column="2" Background="#1E212B" BorderBrush="#2A2E3A" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Border Grid.Row="0" Background="#0B0C10" ClipToBounds="True">
+                                <Viewbox x:Name="PreviewBox" Stretch="Uniform"/>
+                            </Border>
+                            <Border Grid.Row="1" Background="#181A22" BorderBrush="#262934" BorderThickness="0,1,0,0" Padding="12,8">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                                        <Button x:Name="PlayButton" Content="▶" Click="OnPlayPause" Padding="14,4" Width="46"/>
+                                        <Button Content="⏮" Click="OnToStart" Padding="10,4"/>
+                                        <TextBlock x:Name="TimeText" Text="0:00.0 / 0:00.0" FontFamily="Consolas" FontSize="13"
+                                                   Foreground="#C8CDD9" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                    </StackPanel>
+                                    <StackPanel x:Name="ClipProps" Orientation="Horizontal" IsEnabled="False" HorizontalAlignment="Right">
+                                        <TextBlock Text="Vol" VerticalAlignment="Center" Foreground="#8E94A5" Margin="0,0,4,0"/>
+                                        <Slider x:Name="VolumeSlider" Width="70" Minimum="0" Maximum="2" Value="1"
+                                                VerticalAlignment="Center" ValueChanged="OnClipPropChanged"/>
+                                        <CheckBox x:Name="FullFrameCheck" Content="Full" Margin="10,0,6,0"
+                                                  Checked="OnClipPropChanged" Unchecked="OnClipPropChanged"/>
+                                        <TextBlock Text="Size" VerticalAlignment="Center" Foreground="#8E94A5" Margin="4,0,4,0"/>
+                                        <Slider x:Name="ScaleSlider" Width="70" Minimum="0.05" Maximum="1" Value="0.3"
+                                                VerticalAlignment="Center" ValueChanged="OnClipPropChanged"/>
+                                        <TextBlock Text="X" VerticalAlignment="Center" Foreground="#8E94A5" Margin="8,0,3,0"/>
+                                        <Slider x:Name="PosXSlider" Width="50" Minimum="0" Maximum="1" Value="0.97"
+                                                VerticalAlignment="Center" ValueChanged="OnClipPropChanged"/>
+                                        <TextBlock Text="Y" VerticalAlignment="Center" Foreground="#8E94A5" Margin="6,0,3,0"/>
+                                        <Slider x:Name="PosYSlider" Width="50" Minimum="0" Maximum="1" Value="0.97"
+                                                VerticalAlignment="Center" ValueChanged="OnClipPropChanged"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- Timeline Toolbar -->
+                <Border Grid.Row="2" Background="#14161D" BorderBrush="#262934" BorderThickness="0,1,0,1" Padding="12,6">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                            <Button Content="+ Add Media" Style="{StaticResource PrimaryButton}" Click="OnImport"/>
+                            <Button Content="✂ Cut (Split)" Click="OnSplit"/>
+                            <Button Content="Delete" Click="OnDelete"/>
+                            <Button Content="Ripple Cut" Click="OnRippleCut"/>
+                        </StackPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="Undo" Click="OnUndo" Padding="10,5"/>
+                            <TextBlock Text="−" VerticalAlignment="Center" Foreground="#8E94A5" Margin="12,0,4,0"/>
+                            <Slider x:Name="ZoomSlider" Width="130" Minimum="10" Maximum="300" Value="80"
+                                    VerticalAlignment="Center" ValueChanged="OnZoomChanged"/>
+                            <TextBlock Text="+" VerticalAlignment="Center" Foreground="#8E94A5" Margin="4,0,4,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- Multi-track Timeline -->
+                <Border Grid.Row="3" Background="#111319">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="132"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Canvas x:Name="HeaderCanvas" Grid.Column="0" Margin="8,0,0,0" VerticalAlignment="Top"/>
+                            <ScrollViewer x:Name="TimelineScroll" Grid.Column="1"
+                                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                                          ScrollChanged="OnTimelineScrollChanged">
+                                <Grid x:Name="TimelineHost"/>
+                            </ScrollViewer>
+                        </Grid>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- Bottom Export Bar (matches RecStudio mockup) -->
+                <Border Grid.Row="4" Background="#14161D" BorderBrush="#262934" BorderThickness="0,1,0,0" Padding="16,10">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Save Video" Click="OnSaveProject" Padding="18,8"/>
+                        <Button Content="Export" Style="{StaticResource PrimaryButton}" Click="OnExport" Padding="24,8" Margin="8,2,0,2"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>
