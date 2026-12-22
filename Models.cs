@@ -6,29 +6,24 @@ namespace Silicon;
 public enum TrackKind { Video, Audio }
 public enum ClipType { Video, Image, Gif, Audio }
 
-/// <summary>A piece of media placed on a track. All times are in seconds.</summary>
 public sealed class MediaClip
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public string FilePath { get; set; } = "";
     public ClipType Type { get; set; }
 
-    /// <summary>Position on the timeline.</summary>
     public double Start { get; set; }
-    /// <summary>Visible length on the timeline.</summary>
     public double Duration { get; set; }
-    /// <summary>Offset into the source file (trim from the left).</summary>
     public double SourceIn { get; set; }
-    /// <summary>Total length of the source file. 0 = unlimited (images, GIFs).</summary>
-    public double MediaDuration { get; set; }
+    public double MediaDuration { get; set; } // 0 = unlimited
 
     public double Volume { get; set; } = 1.0;
 
-    // Visual clips only
+    // Visual placement
     public bool FullFrame { get; set; } = true;
-    public double Scale { get; set; } = 0.3;   // fraction of canvas size when not full frame
-    public double PosX { get; set; } = 0.97;   // 0 = left, 1 = right
-    public double PosY { get; set; } = 0.97;   // 0 = top,  1 = bottom
+    public double Scale { get; set; } = 0.3;
+    public double PosX { get; set; } = 0.97;
+    public double PosY { get; set; } = 0.97;
 
     [JsonIgnore] public double End => Start + Duration;
     [JsonIgnore] public bool IsSourceBound => MediaDuration > 0;
@@ -46,7 +41,7 @@ public sealed class Track
 {
     public string Name { get; set; } = "";
     public TrackKind Kind { get; set; }
-    public bool Muted { get; set; }          // audio: muted, video: hidden
+    public bool Muted { get; set; }
     public bool IsDefault { get; set; }
     public string Color { get; set; } = "#4C8DFF";
     public List<MediaClip> Clips { get; set; } = new();
@@ -69,7 +64,6 @@ public sealed class Project
     [JsonIgnore]
     public double Duration => Tracks.SelectMany(t => t.Clips).Select(c => c.End).DefaultIfEmpty(0).Max();
 
-    /// <summary>The three default tracks: Video, Microphone, Screen Audio.</summary>
     public static Project CreateDefault(string name) => new()
     {
         Name = name,

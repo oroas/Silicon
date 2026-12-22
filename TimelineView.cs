@@ -307,6 +307,10 @@ public sealed class TimelineView : Canvas
                 double maxDt = _origDur - 0.1;
                 dt = Math.Max(minDt, Math.Min(dt, maxDt));
 
+                double targetStart = Snap(_origStart + dt, clip);
+                dt = targetStart - _origStart;
+                dt = Math.Max(minDt, Math.Min(dt, maxDt));
+
                 clip.Start = _origStart + dt;
                 clip.SourceIn = Math.Max(0, _origIn + dt);
                 clip.Duration = _origDur - dt;
@@ -316,7 +320,10 @@ public sealed class TimelineView : Canvas
             {
                 double nd = Math.Max(0.1, _origDur + dt);
                 if (clip.IsSourceBound) nd = Math.Min(nd, clip.MediaDuration - _origIn);
-                clip.Duration = Math.Max(0.1, nd);
+                double targetEnd = Snap(clip.Start + nd, clip);
+                nd = Math.Max(0.1, targetEnd - clip.Start);
+                if (clip.IsSourceBound) nd = Math.Min(nd, clip.MediaDuration - _origIn);
+                clip.Duration = nd;
                 break;
             }
         }

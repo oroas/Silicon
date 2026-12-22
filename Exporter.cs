@@ -2,10 +2,6 @@ using System.Globalization;
 
 namespace Silicon;
 
-/// <summary>
-/// Renders the whole timeline in a single FFmpeg pass:
-/// black canvas + every visual clip overlaid in track order + every audio clip delayed and mixed.
-/// </summary>
 public static class Exporter
 {
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -26,7 +22,7 @@ public static class Exporter
         args.AddRange(new[] { "-f", "lavfi", "-t", F(total), "-i", $"color=c=black:s={p.Width}x{p.Height}:r={p.Fps}" });
         input++;
 
-        // ---------- Video / image / GIF tracks (bottom track first = drawn first) ----------
+        // Visual clips (bottom track drawn first)
         string last = "[0:v]";
         int v = 0;
         foreach (var track in p.Tracks.Where(t => t.Kind == TrackKind.Video && !t.Muted))
@@ -74,7 +70,7 @@ public static class Exporter
         }
         filters.Add($"{last}format=yuv420p[vout]");
 
-        // ---------- Audio tracks (microphone, screen audio, any extra) ----------
+        // Audio tracks mixed together
         var audioLabels = new List<string>();
         foreach (var track in p.Tracks.Where(t => t.Kind == TrackKind.Audio && !t.Muted))
         {
@@ -96,7 +92,7 @@ public static class Exporter
                         $"amix=inputs={audioLabels.Count}:normalize=0:duration=longest,alimiter=limit=0.97[aout]");
         }
 
-        // ---------- Output ----------
+        // Final mux
         args.AddRange(new[] { "-filter_complex", string.Join(";", filters), "-map", "[vout]" });
         if (audioLabels.Count > 0)
             args.AddRange(new[] { "-map", "[aout]", "-c:a", "aac", "-b:a", "192k" });
