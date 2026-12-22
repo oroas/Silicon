@@ -50,6 +50,8 @@ public sealed class PreviewPlayer
         readonly MediaElement _media;
         readonly Image _image;
         MediaClip? _current;
+        string? _loadedPath;
+        TimeSpan? _pendingSeek;
 
         public Grid View { get; } = new();
 
@@ -64,6 +66,14 @@ public sealed class PreviewPlayer
                 UnloadedBehavior = MediaState.Manual,
                 ScrubbingEnabled = true,
                 Stretch = Stretch.Uniform
+            };
+            _media.MediaOpened += (_, _) =>
+            {
+                if (_pendingSeek is { } pos)
+                {
+                    _media.Position = pos;
+                    _pendingSeek = null;
+                }
             };
             _image = new Image { Stretch = Stretch.Uniform, Visibility = Visibility.Collapsed };
 
@@ -105,13 +115,17 @@ public sealed class PreviewPlayer
 
             if (!playing)
             {
+                _pendingSeek = pos;
                 _media.Position = pos;
                 _media.Pause();
             }
             else
             {
                 if (changed || Math.Abs(_media.Position.TotalSeconds - local) > 0.35)
+                {
+                    _pendingSeek = pos;
                     _media.Position = pos;
+                }
                 _media.Play();
             }
         }
@@ -119,14 +133,14 @@ public sealed class PreviewPlayer
         void Load(MediaClip clip)
         {
             _current = clip;
-            _media.Stop();
-            _media.Source = null;
-            _image.Source = null;
 
             try
             {
                 if (clip.Type is ClipType.Image or ClipType.Gif)
                 {
+                    _media.Stop();
+                    _media.Source = null;
+                    _loadedPath = null;
                     var bmp = new BitmapImage();
                     bmp.BeginInit();
                     bmp.CacheOption = BitmapCacheOption.OnLoad;
@@ -139,12 +153,18 @@ public sealed class PreviewPlayer
                 }
                 else
                 {
-                    _media.Source = new Uri(clip.FilePath);
+                    _image.Source = null;
+                    if (!string.Equals(_loadedPath, clip.FilePath, StringComparison.OrdinalIgnoreCase))
+                    {
+                        _media.Stop();
+                        _media.Source = new Uri(clip.FilePath);
+                        _loadedPath = clip.FilePath;
+                    }
                     _media.Visibility = Visibility.Visible;
                     _image.Visibility = Visibility.Collapsed;
                 }
             }
-            catch { /* missing or unreadable file: show nothing */ }
+            catch { }
         }
 
         void ApplyLayout(MediaClip clip)
@@ -172,6 +192,8 @@ public sealed class PreviewPlayer
         {
             if (_current == null && View.Visibility == Visibility.Collapsed) return;
             _current = null;
+            _loadedPath = null;
+            _pendingSeek = null;
             _media.Pause();
             _media.Source = null;
             _image.Source = null;

@@ -242,10 +242,10 @@
                     <Border Width="1" Height="28" Background="#323747" Margin="18,0"/>
                     <StackPanel VerticalAlignment="Center" Width="120">
                         <Border Height="6" CornerRadius="3" Background="#252936" Margin="0,0,0,6">
-                            <Border Width="0" HorizontalAlignment="Left" CornerRadius="3" Background="#34D399"/>
+                            <Border x:Name="MicMeterBar" Width="0" HorizontalAlignment="Left" CornerRadius="3" Background="#34D399"/>
                         </Border>
                         <Border Height="6" CornerRadius="3" Background="#252936">
-                            <Border Width="0" HorizontalAlignment="Left" CornerRadius="3" Background="#565CE2"/>
+                            <Border x:Name="SysMeterBar" Width="0" HorizontalAlignment="Left" CornerRadius="3" Background="#565CE2"/>
                         </Border>
                     </StackPanel>
                 </StackPanel>
@@ -284,7 +284,14 @@
                                 <ComboBoxItem Content="60 fps"/>
                             </ComboBox>
                             <TextBlock Grid.Row="1" Grid.Column="0" Text="Save" Foreground="#8E94A5" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <TextBox x:Name="OutputBox" Grid.Row="1" Grid.Column="1"/>
+                            <Grid Grid.Row="1" Grid.Column="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="OutputBox" Grid.Column="0"/>
+                                <Button Grid.Column="1" Content="…" Click="OnBrowseOutput" Padding="10,4" Margin="6,0,0,0"/>
+                            </Grid>
                         </Grid>
                     </Grid>
                 </Border>
@@ -345,12 +352,23 @@
                                 <Button Content="+ Add Media" Style="{StaticResource PrimaryButton}" Click="OnImport" Padding="18,12"/>
                                 <Button Content="Open" Click="OnOpenProject" Padding="12,12"/>
                             </WrapPanel>
-                            <Border Background="#14161D" BorderBrush="#262934" BorderThickness="1" CornerRadius="8" Padding="12">
-                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock Text="Import images, GIFs, video," Foreground="#7B8296" FontSize="12" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="or audio directly onto the timeline." Foreground="#7B8296" FontSize="12" HorizontalAlignment="Center"/>
-                                    <Button Content="+ Overlay track" Click="OnAddOverlayTrack" Margin="0,12,0,0" Padding="14,6"/>
-                                </StackPanel>
+                            <Border Background="#14161D" BorderBrush="#262934" BorderThickness="1" CornerRadius="8" Padding="6">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Bottom" Content="+ Overlay track" Click="OnAddOverlayTrack" Margin="4,6,4,2" Padding="12,6"/>
+                                    <ListBox x:Name="MediaLibraryList" Background="Transparent" BorderThickness="0"
+                                             Foreground="#E8EAF0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="#1E212B" CornerRadius="5" Padding="8,6" Margin="2">
+                                                    <DockPanel>
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding DurationText}" Foreground="#8E94A5" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontSize="12"/>
+                                                    </DockPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </DockPanel>
                             </Border>
                         </DockPanel>
                     </Border>

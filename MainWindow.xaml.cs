@@ -11,6 +11,7 @@ namespace Silicon;
 public partial class MainWindow : Window
 {
     sealed record MicItem(string? Id, string Name);
+    sealed record MediaItem(string FilePath, string Name, string DurationText);
 
     // ---- project / editor state
     Project _project = Project.CreateDefault("Untitled");
@@ -123,6 +124,12 @@ public partial class MainWindow : Window
     void OnShowRecord(object sender, RoutedEventArgs e) => ShowTab(true);
     void OnShowEdit(object sender, RoutedEventArgs e) => ShowTab(false);
     void OnExitClick(object sender, RoutedEventArgs e) => Close();
+
+    void OnBrowseOutput(object sender, RoutedEventArgs e)
+    {
+        var dlg = new OpenFolderDialog { InitialDirectory = OutputBox.Text };
+        if (dlg.ShowDialog(this) == true) OutputBox.Text = dlg.FolderName;
+    }
 
     void ShowTab(bool record)
     {
@@ -243,6 +250,8 @@ public partial class MainWindow : Window
             _ => $"Ready to Record  •  1080p {fpsText}"
         };
         MicCheck.IsEnabled = SysCheck.IsEnabled = FpsCombo.IsEnabled = MicCombo.IsEnabled = !active;
+        MicMeterBar.Width = active ? Math.Clamp(s!.MicLevel * 120, 0, 120) : 0;
+        SysMeterBar.Width = active ? Math.Clamp(s!.SystemLevel * 120, 0, 120) : 0;
     }
 
     // =====================================================================================
@@ -260,6 +269,24 @@ public partial class MainWindow : Window
         _timeline.Rebuild();
         SetPlayhead(0);
         _timeline.SetPlayhead(0);
+        RefreshMediaLibrary();
+    }
+
+    void RefreshMediaLibrary()
+    {
+        var items = _project.Tracks
+            .SelectMany(t => t.Clips)
+            .GroupBy(c => c.FilePath, StringComparer.OrdinalIgnoreCase)
+            .Select(g =>
+            {
+                var c = g.First();
+                string dur = c.MediaDuration > 0
+                    ? TimeSpan.FromSeconds(c.MediaDuration).ToString(@"m\:ss")
+                    : c.Type.ToString();
+                return new MediaItem(c.FilePath, c.DisplayName, dur);
+            })
+            .ToList();
+        MediaLibraryList.ItemsSource = items;
     }
 
     void OnOpenProject(object sender, RoutedEventArgs e)
@@ -338,6 +365,7 @@ public partial class MainWindow : Window
         _preview.Sync(_timeline.Playhead, _playing);
         UpdateTimeText();
         SyncClipProps();
+        RefreshMediaLibrary();
     }
 
     // =====================================================================================

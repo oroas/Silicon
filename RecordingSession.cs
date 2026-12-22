@@ -40,6 +40,8 @@ public sealed class RecordingSession
     public string Folder { get; }
     public RecordingState State { get; private set; } = RecordingState.Idle;
     public TimeSpan Elapsed => _active.Elapsed;
+    public float MicLevel => _mic?.PeakLevel ?? 0f;
+    public float SystemLevel => _sys?.PeakLevel ?? 0f;
 
     public RecordingSession(RecordingOptions options)
     {

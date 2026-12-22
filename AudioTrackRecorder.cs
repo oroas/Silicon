@@ -22,8 +22,10 @@ public sealed class AudioTrackRecorder : IDisposable
     long _written;
     bool _paused = true;
     bool _closed;
+    float _peak;
 
     public string FilePath { get; }
+    public float PeakLevel => _peak;
 
     public AudioTrackRecorder(IWaveIn capture, string filePath)
     {
@@ -80,7 +82,30 @@ public sealed class AudioTrackRecorder : IDisposable
 
             _writer.Write(e.Buffer, 0, e.BytesRecorded);
             _written += e.BytesRecorded;
+            _peak = ComputePeak(e.Buffer, e.BytesRecorded, Format);
         }
+    }
+
+    static float ComputePeak(byte[] buf, int count, WaveFormat fmt)
+    {
+        float max = 0f;
+        if (fmt.Encoding == WaveFormatEncoding.IeeeFloat && fmt.BitsPerSample == 32)
+        {
+            for (int i = 0; i + 3 < count; i += 4)
+            {
+                float s = Math.Abs(BitConverter.ToSingle(buf, i));
+                if (s > max) max = s;
+            }
+        }
+        else if (fmt.BitsPerSample == 16)
+        {
+            for (int i = 0; i + 1 < count; i += 2)
+            {
+                float s = Math.Abs(BitConverter.ToInt16(buf, i) / 32768f);
+                if (s > max) max = s;
+            }
+        }
+        return Math.Clamp(max, 0f, 1f);
     }
 
     void PadToNowLocked()
