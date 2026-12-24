@@ -207,13 +207,13 @@
     </Window.Resources>
 
     <DockPanel>
-        <!-- ============ Bottom Status Bar (Export progress) ============ -->
-        <Border x:Name="ExportPanel" DockPanel.Dock="Bottom" Background="#14161D" Padding="14,6"
+        <!-- Bottom Status Bar -->
+        <Border x:Name="ExportPanel" DockPanel.Dock="Bottom" Background="#14161D" Padding="14,8"
                 BorderBrush="#262934" BorderThickness="0,1,0,0" Visibility="Collapsed">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Content="Cancel" Click="OnCancelExport" Padding="12,3"/>
+                <Button DockPanel.Dock="Right" Content="Cancel" Click="OnCancelExport" Padding="14,4" Margin="0" VerticalAlignment="Center"/>
                 <TextBlock x:Name="ExportPercentText" DockPanel.Dock="Right" Text="0%" Foreground="#C8CDD9"
-                           FontFamily="Consolas" VerticalAlignment="Center" Margin="10,0,10,0"/>
+                           FontFamily="Consolas" VerticalAlignment="Center" Margin="12,0,12,0"/>
                 <ProgressBar x:Name="ExportBar" Height="10" Maximum="100" VerticalAlignment="Center"/>
             </DockPanel>
         </Border>
@@ -470,11 +470,11 @@
                     </ScrollViewer>
                 </Border>
 
-                <!-- Bottom Export Bar (matches RecStudio mockup) -->
+                <!-- Bottom Export Bar -->
                 <Border Grid.Row="4" Background="#14161D" BorderBrush="#262934" BorderThickness="0,1,0,0" Padding="16,10">
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="Save Project" Click="OnSaveProject" Padding="18,8"/>
-                        <Button Content="Export" Style="{StaticResource PrimaryButton}" Click="OnExport" Padding="24,8" Margin="8,2,0,2"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Content="Save Project" Click="OnSaveProject" Padding="18,8" Margin="0,0,8,0"/>
+                        <Button Content="Export" Style="{StaticResource PrimaryButton}" Click="OnExport" Padding="24,8" Margin="0"/>
                     </StackPanel>
                 </Border>
             </Grid>
