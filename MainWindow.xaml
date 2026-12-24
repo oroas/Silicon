@@ -345,9 +345,9 @@
                 <!-- Top Bar -->
                 <Border Grid.Row="0" Background="#14161D" BorderBrush="#262934" BorderThickness="0,0,0,1" Padding="14,8">
                     <DockPanel>
-                        <Button DockPanel.Dock="Left" Content="&lt; Back to Recorder" Click="OnShowRecord" Padding="14,6"/>
+                        <Button DockPanel.Dock="Left" Content="&lt; Back to Recorder" Click="OnShowRecord" Padding="14,6" Margin="0" VerticalAlignment="Center"/>
                         <TextBlock x:Name="StatusText" Text="Ready" Foreground="#8E94A5"
-                                   VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0"/>
+                                   VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,4,0"/>
                     </DockPanel>
                 </Border>
 
@@ -362,14 +362,19 @@
                     <!-- Left Media Library Panel -->
                     <Border Grid.Column="0" Background="#1E212B" BorderBrush="#2A2E3A" BorderThickness="1" CornerRadius="10" Padding="14">
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Top" Text="Media Library" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
-                            <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                                <Button Content="+ Add Media" Style="{StaticResource PrimaryButton}" Click="OnImport" Padding="18,12"/>
-                                <Button Content="Open" Click="OnOpenProject" Padding="12,12"/>
-                            </WrapPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Media Library" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                            <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" Content="+ Add Media" Style="{StaticResource PrimaryButton}" Click="OnImport" Padding="16,9" Margin="0"/>
+                                <Button Grid.Column="2" Content="Open" Click="OnOpenProject" Padding="16,9" Margin="0"/>
+                            </Grid>
                             <Border Background="#14161D" BorderBrush="#262934" BorderThickness="1" CornerRadius="8" Padding="6">
                                 <DockPanel>
-                                    <Button DockPanel.Dock="Bottom" Content="+ Overlay track" Click="OnAddOverlayTrack" Margin="4,6,4,2" Padding="12,6"/>
+                                    <Button DockPanel.Dock="Bottom" Content="+ Overlay track" Click="OnAddOverlayTrack" Margin="2,6,2,2" Padding="12,7"/>
                                     <ListBox x:Name="MediaLibraryList" Background="Transparent" BorderThickness="0"
                                              Foreground="#E8EAF0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                         <ListBox.ItemTemplate>
@@ -377,7 +382,7 @@
                                                 <Border Background="#1E212B" CornerRadius="5" Padding="8,6" Margin="2">
                                                     <DockPanel>
                                                         <TextBlock DockPanel.Dock="Right" Text="{Binding DurationText}" Foreground="#8E94A5" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontSize="12"/>
+                                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontSize="12" VerticalAlignment="Center"/>
                                                     </DockPanel>
                                                 </Border>
                                             </DataTemplate>
@@ -399,27 +404,27 @@
                                 <Viewbox x:Name="PreviewBox" Stretch="Uniform"/>
                             </Border>
                             <Border Grid.Row="1" Background="#181A22" BorderBrush="#262934" BorderThickness="0,1,0,0" Padding="12,8">
-                                <DockPanel>
-                                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                                        <Button x:Name="PlayButton" Content="▶" Click="OnPlayPause" Padding="14,4" Width="46"/>
-                                        <Button Content="⏮" Click="OnToStart" Padding="10,4"/>
+                                <DockPanel LastChildFill="True">
+                                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button x:Name="PlayButton" Content="▶" Click="OnPlayPause" Padding="14,5" Width="46" Margin="0,0,6,0"/>
+                                        <Button Content="⏮" Click="OnToStart" Padding="10,5" Margin="0"/>
                                         <TextBlock x:Name="TimeText" Text="0:00.0 / 0:00.0" FontFamily="Consolas" FontSize="13"
-                                                   Foreground="#C8CDD9" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                                   Foreground="#C8CDD9" VerticalAlignment="Center" Margin="12,0,12,0"/>
                                     </StackPanel>
-                                    <StackPanel x:Name="ClipProps" Orientation="Horizontal" IsEnabled="False" HorizontalAlignment="Right">
-                                        <TextBlock Text="Vol" VerticalAlignment="Center" Foreground="#8E94A5" Margin="0,0,4,0"/>
+                                    <StackPanel x:Name="ClipProps" Orientation="Horizontal" IsEnabled="False" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <TextBlock Text="Vol" VerticalAlignment="Center" Foreground="#8E94A5" Margin="0,0,6,0"/>
                                         <Slider x:Name="VolumeSlider" Width="70" Minimum="0" Maximum="2" Value="1"
                                                 VerticalAlignment="Center" ValueChanged="OnClipPropChanged"/>
-                                        <CheckBox x:Name="FullFrameCheck" Content="Full" Margin="10,0,6,0"
+                                        <CheckBox x:Name="FullFrameCheck" Content="Full" Margin="12,0,10,0" VerticalAlignment="Center"
                                                   Checked="OnClipPropChanged" Unchecked="OnClipPropChanged"/>
-                                        <TextBlock Text="Size" VerticalAlignment="Center" Foreground="#8E94A5" Margin="4,0,4,0"/>
+                                        <TextBlock Text="Size" VerticalAlignment="Center" Foreground="#8E94A5" Margin="0,0,6,0"/>
                                         <Slider x:Name="ScaleSlider" Width="70" Minimum="0.05" Maximum="1" Value="0.3"
                                                 VerticalAlignment="Center" ValueChanged="OnClipPropChanged"/>
-                                        <TextBlock Text="X" VerticalAlignment="Center" Foreground="#8E94A5" Margin="8,0,3,0"/>
-                                        <Slider x:Name="PosXSlider" Width="50" Minimum="0" Maximum="1" Value="0.97"
+                                        <TextBlock Text="X" VerticalAlignment="Center" Foreground="#8E94A5" Margin="10,0,4,0"/>
+                                        <Slider x:Name="PosXSlider" Width="54" Minimum="0" Maximum="1" Value="0.97"
                                                 VerticalAlignment="Center" ValueChanged="OnClipPropChanged"/>
-                                        <TextBlock Text="Y" VerticalAlignment="Center" Foreground="#8E94A5" Margin="6,0,3,0"/>
-                                        <Slider x:Name="PosYSlider" Width="50" Minimum="0" Maximum="1" Value="0.97"
+                                        <TextBlock Text="Y" VerticalAlignment="Center" Foreground="#8E94A5" Margin="8,0,4,0"/>
+                                        <Slider x:Name="PosYSlider" Width="54" Minimum="0" Maximum="1" Value="0.97"
                                                 VerticalAlignment="Center" ValueChanged="OnClipPropChanged"/>
                                     </StackPanel>
                                 </DockPanel>
@@ -431,18 +436,18 @@
                 <!-- Timeline Toolbar -->
                 <Border Grid.Row="2" Background="#14161D" BorderBrush="#262934" BorderThickness="0,1,0,1" Padding="12,6">
                     <DockPanel>
-                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                            <Button Content="+ Add Media" Style="{StaticResource PrimaryButton}" Click="OnImport"/>
-                            <Button Content="✂ Cut (Split)" Click="OnSplit"/>
-                            <Button Content="Delete" Click="OnDelete"/>
-                            <Button Content="Ripple Cut" Click="OnRippleCut"/>
+                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="+ Add Media" Style="{StaticResource PrimaryButton}" Click="OnImport" Margin="0,0,6,0"/>
+                            <Button Content="✂ Cut (Split)" Click="OnSplit" Margin="0,0,6,0"/>
+                            <Button Content="Delete" Click="OnDelete" Margin="0,0,6,0"/>
+                            <Button Content="Ripple Cut" Click="OnRippleCut" Margin="0"/>
                         </StackPanel>
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="Undo" Click="OnUndo" Padding="10,5"/>
-                            <TextBlock Text="−" VerticalAlignment="Center" Foreground="#8E94A5" Margin="12,0,4,0"/>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="Undo" Click="OnUndo" Padding="12,5" Margin="0,0,10,0"/>
+                            <TextBlock Text="−" VerticalAlignment="Center" Foreground="#8E94A5" Margin="0,0,6,0"/>
                             <Slider x:Name="ZoomSlider" Width="130" Minimum="10" Maximum="300" Value="80"
                                     VerticalAlignment="Center" ValueChanged="OnZoomChanged"/>
-                            <TextBlock Text="+" VerticalAlignment="Center" Foreground="#8E94A5" Margin="4,0,4,0"/>
+                            <TextBlock Text="+" VerticalAlignment="Center" Foreground="#8E94A5" Margin="6,0,2,0"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
