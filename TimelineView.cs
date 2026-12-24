@@ -95,12 +95,12 @@ public sealed class TimelineView : Canvas
         for (double t = 0; t <= total; t += step)
         {
             double x = t * Zoom;
-            Place(new Rectangle { Width = 1, Height = 10, Fill = Hex("#3A4050"), IsHitTestVisible = false }, x, RulerH - 10);
+            Place(new Rectangle { Width = 1, Height = 8, Fill = Hex("#3A4050"), IsHitTestVisible = false }, x, RulerH - 8);
             Place(new TextBlock
             {
                 Text = TimeSpan.FromSeconds(t).ToString(@"m\:ss"),
                 Foreground = Hex("#8E94A5"), FontSize = 11, IsHitTestVisible = false
-            }, x + 3, 4);
+            }, x + 4, 5);
         }
 
         // track rows + headers
@@ -138,13 +138,13 @@ public sealed class TimelineView : Canvas
     {
         var name = new TextBlock
         {
-            Text = track.Name, FontWeight = FontWeights.SemiBold,
-            Foreground = Hex("#E6E9EF"), TextTrimming = TextTrimming.CharacterEllipsis
+            Text = track.Name, FontWeight = FontWeights.SemiBold, FontSize = 12,
+            Foreground = Hex("#E8EAF0"), TextTrimming = TextTrimming.CharacterEllipsis
         };
-        var kind = new TextBlock { Text = track.Kind == TrackKind.Video ? "visual" : "audio", FontSize = 10, Foreground = Hex("#8B95A7") };
+        var kind = new TextBlock { Text = track.Kind == TrackKind.Video ? "visual" : "audio", FontSize = 10, Foreground = Hex("#8E94A5") };
 
         string label = track.Kind == TrackKind.Video ? (track.Muted ? "Show" : "Hide") : (track.Muted ? "Unmute" : "Mute");
-        var mute = new Button { Content = label, FontSize = 10, Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(0, 2, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
+        var mute = new Button { Content = label, FontSize = 10, Padding = new Thickness(7, 1, 7, 1), Margin = new Thickness(0, 3, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
         mute.Click += (_, _) =>
         {
             EditStarting?.Invoke();
@@ -153,7 +153,7 @@ public sealed class TimelineView : Canvas
             Edited?.Invoke();
         };
 
-        var panel = new StackPanel { Margin = new Thickness(8, 4, 6, 2) };
+        var panel = new StackPanel { Margin = new Thickness(10, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
         panel.Children.Add(name);
         panel.Children.Add(kind);
         panel.Children.Add(mute);
@@ -161,7 +161,7 @@ public sealed class TimelineView : Canvas
         return new Border
         {
             Width = 124, Height = TrackH, CornerRadius = new CornerRadius(6),
-            Background = Hex("#161A22"),
+            Background = Hex("#181B24"),
             BorderBrush = Hex(track.Color), BorderThickness = new Thickness(3, 0, 0, 0),
             Child = panel
         };
@@ -186,7 +186,8 @@ public sealed class TimelineView : Canvas
             {
                 Text = $"{icon}  {clip.DisplayName}",
                 Foreground = Brushes.White, FontSize = 11, FontWeight = FontWeights.SemiBold,
-                Margin = new Thickness(8, 5, 6, 0),
+                Margin = new Thickness(8, 0, 8, 0),
+                VerticalAlignment = VerticalAlignment.Center,
                 TextTrimming = TextTrimming.CharacterEllipsis
             }
         };
