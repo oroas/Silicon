@@ -180,14 +180,29 @@
         </Style>
         <Style TargetType="CheckBox">
             <Setter Property="Foreground" Value="#C8CDD9"/>
-            <Setter Property="Margin" Value="0,3"/>
+            <Setter Property="Margin" Value="0,4"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
         <Style TargetType="TextBox">
             <Setter Property="Background" Value="#14161D"/>
             <Setter Property="Foreground" Value="#E8EAF0"/>
             <Setter Property="BorderBrush" Value="#2A2E3A"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
 
@@ -252,24 +267,24 @@
 
                 <!-- Compact Recording Settings Row -->
                 <Border Grid.Row="2" MaxWidth="920" Background="#1E212B" BorderBrush="#2A2E3A" BorderThickness="1"
-                        CornerRadius="8" Margin="48,0,48,16" Padding="18,12">
-                    <Grid>
+                        CornerRadius="8" Margin="48,0,48,16" Padding="20,14">
+                    <Grid VerticalAlignment="Center">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="24"/>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="20"/>
-                            <ColumnDefinition Width="1.2*"/>
+                            <ColumnDefinition Width="24"/>
+                            <ColumnDefinition Width="1.25*"/>
                         </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
                             <CheckBox x:Name="MicCheck" Content="Microphone (own track)" IsChecked="True"/>
-                            <ComboBox x:Name="MicCombo" DisplayMemberPath="Name" Margin="0,4,0,0"/>
+                            <ComboBox x:Name="MicCombo" DisplayMemberPath="Name" MinHeight="30" Margin="0,6,0,0"/>
                         </StackPanel>
-                        <StackPanel Grid.Column="2">
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
                             <CheckBox x:Name="SysCheck" Content="Screen audio (own track)" IsChecked="True"/>
-                            <CheckBox x:Name="MinimizeCheck" Content="Minimize while recording" IsChecked="True" Margin="0,6,0,0"/>
+                            <CheckBox x:Name="MinimizeCheck" Content="Minimize while recording" IsChecked="True" Margin="0,8,0,0"/>
                         </StackPanel>
-                        <Grid Grid.Column="4">
+                        <Grid Grid.Column="4" VerticalAlignment="Center">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -278,8 +293,8 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="FPS" Foreground="#8E94A5" VerticalAlignment="Center" Margin="0,0,10,6"/>
-                            <ComboBox x:Name="FpsCombo" Grid.Row="0" Grid.Column="1" SelectedIndex="0" Margin="0,0,0,6">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="FPS" Foreground="#8E94A5" VerticalAlignment="Center" Margin="0,0,10,8"/>
+                            <ComboBox x:Name="FpsCombo" Grid.Row="0" Grid.Column="1" SelectedIndex="0" MinHeight="30" Margin="0,0,0,8">
                                 <ComboBoxItem Content="30 fps"/>
                                 <ComboBoxItem Content="60 fps"/>
                             </ComboBox>
@@ -289,30 +304,30 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBox x:Name="OutputBox" Grid.Column="0"/>
-                                <Button Grid.Column="1" Content="…" Click="OnBrowseOutput" Padding="10,4" Margin="6,0,0,0"/>
+                                <TextBox x:Name="OutputBox" Grid.Column="0" VerticalAlignment="Center"/>
+                                <Button Grid.Column="1" Content="…" Click="OnBrowseOutput" MinHeight="30" Padding="10,4" Margin="6,0,0,0" VerticalAlignment="Center"/>
                             </Grid>
                         </Grid>
                     </Grid>
                 </Border>
 
-                <!-- Bottom Transport Bar (matches RecStudio mockup) -->
-                <Border Grid.Row="3" Background="#14161D" BorderBrush="#262934" BorderThickness="0,1,0,0" Padding="24,14">
+                <!-- Bottom Transport Bar -->
+                <Border Grid.Row="3" Background="#14161D" BorderBrush="#262934" BorderThickness="0,1,0,0" Padding="24,12">
                     <Grid>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
                             <Button x:Name="RecordButton" Content="●  RECORD" Style="{StaticResource RecordActionButton}"
-                                    Click="OnRecordClick" Padding="24,10" FontSize="13"/>
+                                    Click="OnRecordClick" Padding="24,10" FontSize="13" Margin="0,0,8,0"/>
                             <Button x:Name="PauseButton" Content="❚❚  PAUSE" Click="OnPauseClick"
-                                    Padding="20,10" FontSize="13" IsEnabled="False" Margin="8,2,0,2"/>
+                                    Padding="20,10" FontSize="13" IsEnabled="False" Margin="0,0,8,0"/>
                             <Button x:Name="StopButton" Content="■  STOP" Click="OnStopClick"
-                                    Padding="20,10" FontSize="13" IsEnabled="False" Margin="8,2,0,2"/>
+                                    Padding="20,10" FontSize="13" IsEnabled="False" Margin="0"/>
                         </StackPanel>
 
                         <Button Content="✂  EDIT EXISTING FOOTAGE" Style="{StaticResource PrimaryButton}"
-                                Click="OnShowEdit" Padding="26,10" FontSize="13" HorizontalAlignment="Center"/>
+                                Click="OnShowEdit" Padding="26,10" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0"/>
 
                         <Button Content="✕  EXIT" Click="OnExitClick" Padding="22,10" FontSize="13"
-                                HorizontalAlignment="Right"/>
+                                HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0"/>
                     </Grid>
                 </Border>
             </Grid>
